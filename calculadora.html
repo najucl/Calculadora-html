@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora JavaScript</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .calculator-container {
+            width: 100%;
+            max-width: 400px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .calculator-header {
+            text-align: center;
+            margin-bottom: 20px;
+            color: white;
+        }
+        
+        .calculator-header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+        
+        .calculator-header p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .display {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: right;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            word-break: break-all;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .previous-operand {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.2rem;
+            min-height: 1.5rem;
+        }
+        
+        .current-operand {
+            color: white;
+            font-size: 2.2rem;
+            font-weight: 500;
+        }
+        
+        .calculator-keys {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+        
+        button {
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 3px rgba(0, 0, 0, 0.2);
+        }
+        
+        .operator {
+            background: rgba(255, 165, 0, 0.3);
+            font-weight: bold;
+        }
+        
+        .equals {
+            background: rgba(46, 204, 113, 0.3);
+            grid-column: span 2;
+        }
+        
+        .clear, .delete {
+            background: rgba(231, 76, 60, 0.3);
+        }
+        
+        .memory {
+            background: rgba(155, 89, 182, 0.3);
+        }
+        
+        .function {
+            background: rgba(52, 152, 219, 0.3);
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: white;
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+        
+        @media (max-width: 480px) {
+            .calculator-container {
+                padding: 15px;
+            }
+            
+            button {
+                padding: 14px;
+                font-size: 1.1rem;
+            }
+            
+            .current-operand {
+                font-size: 1.8rem;
+            }
+            
+            .previous-operand {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-container">
+        <div class="calculator-header">
+            <h1>Calculadora JavaScript</h1>
+            <p>Calculadora completa com operações básicas e avançadas</p>
+        </div>
+        
+        <div class="display">
+            <div class="previous-operand"></div>
+            <div class="current-operand">0</div>
+        </div>
+        
+        <div class="calculator-keys">
+            <button class="memory" data-action="mc">MC</button>
+            <button class="memory" data-action="mr">MR</button>
+            <button class="memory" data-action="m-plus">M+</button>
+            <button class="memory" data-action="m-minus">M-</button>
+            
+            <button class="clear" data-action="clear">C</button>
+            <button class="delete" data-action="delete">DEL</button>
+            <button class="function" data-action="percent">%</button>
+            <button class="operator" data-operator="÷">÷</button>
+            
+            <button data-number="7">7</button>
+            <button data-number="8">8</button>
+            <button data-number="9">9</button>
+            <button class="operator" data-operator="×">×</button>
+            
+            <button data-number="4">4</button>
+            <button data-number="5">5</button>
+            <button data-number="6">6</button>
+            <button class="operator" data-operator="-">-</button>
+            
+            <button data-number="1">1</button>
+            <button data-number="2">2</button>
+            <button data-number="3">3</button>
+            <button class="operator" data-operator="+">+</button>
+            
+            <button data-action="plus-minus">±</button>
+            <button data-number="0">0</button>
+            <button data-number=".">.</button>
+            <button class="equals" data-action="equals">=</button>
+        </div>
+        
+        <div class="footer">
+            <p>Adicione esta calculadora ao seu portfólio de projetos JavaScript</p>
+        </div>
+    </div>
+
+    <script>
+        class Calculator {
+            constructor() {
+                this.currentOperand = '0';
+                this.previousOperand = '';
+                this.operation = undefined;
+                this.memory = 0;
+                this.shouldResetScreen = false;
+                
+                this.display = document.querySelector('.display');
+                this.currentOperandElement = document.querySelector('.current-operand');
+                this.previousOperandElement = document.querySelector('.previous-operand');
+                
+                this.init();
+            }
+            
+            init() {
+                this.bindEvents();
+                this.updateDisplay();
+            }
+            
+            bindEvents() {
+                // Botões numéricos
+                document.querySelectorAll('[data-number]').forEach(button => {
+                    button.addEventListener('click', () => {
+                        this.appendNumber(button.innerText);
+                        this.updateDisplay();
+                    });
+                });
+                
+                // Operadores
+                document.querySelectorAll('[data-operator]').forEach(button => {
+                    button.addEventListener('click', () => {
+                        this.chooseOperation(button.innerText);
+                        this.updateDisplay();
+                    });
+                });
+                
+                // Ações
+                document.querySelectorAll('[data-action]').forEach(button => {
+                    button.addEventListener('click', () => {
+                        const action = button.dataset.action;
+                        
+                        switch(action) {
+                            case 'equals':
+                                this.calculate();
+                                break;
+                            case 'clear':
+                                this.clear();
+                                break;
+                            case 'delete':
+                                this.delete();
+                                break;
+                            case 'percent':
+                                this.percent();
+                                break;
+                            case 'plus-minus':
+                                this.plusMinus();
+                                break;
+                            case 'mc':
+                                this.memoryClear();
+                                break;
+                            case 'mr':
+                                this.memoryRecall();
+                                break;
+                            case 'm-plus':
+                                this.memoryAdd();
+                                break;
+                            case 'm-minus':
+                                this.memorySubtract();
+                                break;
+                        }
+                        
+                        this.updateDisplay();
+                    });
+                });
+            }
+            
+            appendNumber(number) {
+                if (this.shouldResetScreen) {
+                    this.currentOperand = '';
+                    this.shouldResetScreen = false;
+                }
+                
+                if (number === '.' && this.currentOperand.includes('.')) return;
+                if (this.currentOperand === '0' && number !== '.') this.currentOperand = '';
+                
+                this.currentOperand += number;
+            }
+            
+            chooseOperation(operation) {
+                if (this.currentOperand === '') return;
+                
+                if (this.previousOperand !== '') {
+                    this.calculate();
+                }
+                
+                this.operation = operation;
+                this.previousOperand = this.currentOperand;
+                this.currentOperand = '';
+            }
+            
+            calculate() {
+                let computation;
+                const prev = parseFloat(this.previousOperand);
+                const current = parseFloat(this.currentOperand);
+                
+                if (isNaN(prev) || isNaN(current)) return;
+                
+                switch (this.operation) {
+                    case '+':
+                        computation = prev + current;
+                        break;
+                    case '-':
+                        computation = prev - current;
+                        break;
+                    case '×':
+                        computation = prev * current;
+                        break;
+                    case '÷':
+                        if (current === 0) {
+                            this.currentOperand = 'Erro';
+                            this.previousOperand = '';
+                            this.operation = undefined;
+                            return;
+                        }
+                        computation = prev / current;
+                        break;
+                    default:
+                        return;
+                }
+                
+                this.currentOperand = computation.toString();
+                this.operation = undefined;
+                this.previousOperand = '';
+                this.shouldResetScreen = true;
+            }
+            
+            percent() {
+                if (this.currentOperand === '') return;
+                this.currentOperand = (parseFloat(this.currentOperand) / 100).toString();
+            }
+            
+            plusMinus() {
+                if (this.currentOperand === '') return;
+                this.currentOperand = (parseFloat(this.currentOperand) * -1).toString();
+            }
+            
+            clear() {
+                this.currentOperand = '0';
+                this.previousOperand = '';
+                this.operation = undefined;
+            }
+            
+            delete() {
+                if (this.currentOperand === '0') return;
+                
+                if (this.currentOperand.length === 1) {
+                    this.currentOperand = '0';
+                } else {
+                    this.currentOperand = this.currentOperand.slice(0, -1);
+                }
+            }
+            
+            memoryClear() {
+                this.memory = 0;
+            }
+            
+            memoryRecall() {
+                this.currentOperand = this.memory.toString();
+                this.shouldResetScreen = true;
+            }
+            
+            memoryAdd() {
+                this.memory += parseFloat(this.currentOperand || '0');
+                this.shouldResetScreen = true;
+            }
+            
+            memorySubtract() {
+                this.memory -= parseFloat(this.currentOperand || '0');
+                this.shouldResetScreen = true;
+            }
+            
+            updateDisplay() {
+                this.currentOperandElement.innerText = this.formatDisplayNumber(this.currentOperand);
+                
+                if (this.operation != null) {
+                    this.previousOperandElement.innerText = 
+                        `${this.formatDisplayNumber(this.previousOperand)} ${this.operation}`;
+                } else {
+                    this.previousOperandElement.innerText = '';
+                }
+            }
+            
+            formatDisplayNumber(number) {
+                if (number === 'Erro') return number;
+                
+                const stringNumber = number.toString();
+                const integerDigits = parseFloat(stringNumber.split('.')[0]);
+                const decimalDigits = stringNumber.split('.')[1];
+                
+                let integerDisplay;
+                
+                if (isNaN(integerDigits)) {
+                    integerDisplay = '0';
+                } else {
+                    integerDisplay = integerDigits.toLocaleString('pt-BR', {
+                        maximumFractionDigits: 0
+                    });
+                }
+                
+                if (decimalDigits != null) {
+                    return `${integerDisplay}.${decimalDigits}`;
+                } else {
+                    return integerDisplay;
+                }
+            }
+        }
+
+        // Inicializar a calculadora quando a página carregar
+        document.addEventListener('DOMContentLoaded', () => {
+            const calculator = new Calculator();
+        });
+    </script>
+</body>
+</html>
